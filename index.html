@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Respiratory Rush: Gas Exchange & Transport Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1a3f2c 0%, #0e2a1c 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* main game container */
+        .game-container {
+            max-width: 750px;
+            width: 100%;
+            background: rgba(255,248,235,0.95);
+            border-radius: 56px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.6);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* header area */
+        .quiz-header {
+            background: #2c5e3c;
+            padding: 20px 28px;
+            color: white;
+            border-bottom: 4px solid #f4c542;
+        }
+
+        .title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .title h1 {
+            font-size: 1.5rem;
+            background: #f4c542;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 40px;
+            color: #1e3a2f;
+            font-weight: 700;
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 15px;
+            justify-content: space-between;
+            font-weight: 600;
+            background: #1f4d2e;
+            padding: 10px 20px;
+            border-radius: 60px;
+        }
+
+        .stat-box {
+            background: #0e2f1c;
+            padding: 6px 18px;
+            border-radius: 32px;
+            font-size: 1.1rem;
+        }
+
+        /* screens */
+        .screen {
+            padding: 30px 28px 40px;
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen p {
+            font-size: 1.2rem;
+            margin: 20px 0;
+            color: #1e3a2f;
+            background: #e9f3e6;
+            padding: 18px;
+            border-radius: 32px;
+        }
+
+        .game-screen, .end-screen {
+            display: none;
+        }
+
+        .question-text {
+            font-size: 1.7rem;
+            font-weight: 600;
+            margin-bottom: 32px;
+            line-height: 1.3;
+            color: #1e2f24;
+            background: #fef9ef;
+            padding: 18px 20px;
+            border-radius: 40px;
+            box-shadow: inset 0 1px 4px #0001, 0 6px 12px -6px rgba(0,0,0,0.2);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 30px;
+        }
+
+        .opt-btn {
+            background: white;
+            border: 2px solid #cbdcc9;
+            border-radius: 100px;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #1f3a2c;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: #eef3ea;
+            border-color: #2c5e3c;
+            transform: scale(0.99);
+        }
+
+        .opt-btn.correct-feedback {
+            background: #9fd3a3;
+            border-color: #1c6e3b;
+            color: #0a2f1a;
+        }
+
+        .opt-btn.wrong-feedback {
+            background: #f3bfbf;
+            border-color: #b1422b;
+            text-decoration: line-through;
+        }
+
+        .disabled-btn {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .timer-area {
+            background: #f4e3c6;
+            border-radius: 60px;
+            padding: 12px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-weight: bold;
+        }
+
+        .timer {
+            font-size: 1.6rem;
+            font-family: monospace;
+            background: #2c2c2c;
+            padding: 4px 14px;
+            border-radius: 60px;
+            color: #f9e0a0;
+        }
+
+        .next-btn {
+            background: #f4b942;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #2a452e;
+            box-shadow: 0 4px 0 #b4621a;
+        }
+
+        .next-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #b4621a;
+        }
+
+        .next-btn:disabled {
+            opacity: 0.5;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .score-end {
+            font-size: 2rem;
+            font-weight: 800;
+            background: #2b593b;
+            display: inline-block;
+            padding: 10px 30px;
+            border-radius: 60px;
+            margin: 20px 0;
+            color: #f9e2a1;
+        }
+
+        .play-again {
+            background: #2b593b;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.2s;
+        }
+
+        .play-again:hover {
+            background: #1e462e;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 14px;
+            background: #ddd9ce;
+            color: #2b4d36;
+        }
+
+        @media (max-width: 550px) {
+            .question-text { font-size: 1.3rem; }
+            .title h1 { font-size: 1rem; }
+            .stat-box { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <div class="quiz-header">
+        <div class="title">
+            <span>🫁 RESPIRATORY RUSH</span>
+            <h1>Gas X & Control</h1>
+        </div>
+        <div class="stats">
+            <span>🎯 Score: <span id="scoreDisplay">0</span></span>
+            <span>❓ Q: <span id="qCounter">0</span>/<span id="totalQSpan">10</span></span>
+        </div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="startScreen" class="screen start-screen">
+        <p>📘 <strong>Topic: Gas Exchange, O₂ transport, CO₂ transport & Ventilation Control</strong><br>
+        ⏱️ 15 seconds per question | 🎲 10 random questions per game<br>
+        💡 Correct answer = +10 points. Wrong = no points.<br>
+        🔬 Based on Respiratory System II lecture.</p>
+        <button id="startBtn" class="play-again" style="background:#f4b942; color:#1f3f2a;">▶ START QUIZ</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen" class="screen game-screen">
+        <div class="timer-area">
+            <span>⏳ Time left</span>
+            <span class="timer" id="timerSeconds">15</span>
+        </div>
+        <div class="question-text" id="questionText">Loading...</div>
+        <div class="options" id="optionsContainer"></div>
+        <button id="nextButton" class="next-btn" disabled>▶ NEXT QUESTION</button>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="endScreen" class="screen end-screen">
+        <div style="text-align: center;">
+            <h2>🏁 Quiz Completed!</h2>
+            <div class="score-end" id="finalScoreSpan">0 / 100</div>
+            <p id="feedbackMsg" style="margin: 12px 0 20px; font-size:1.1rem;">Great job reviewing respiratory physiology!</p>
+            <button id="restartBtn" class="play-again">🔄 PLAY AGAIN</button>
+        </div>
+    </div>
+    <footer>⚡ Oxygen-Hb curve | Bohr effect | Bicarbonate transport | Chemoreceptors</footer>
+</div>
+
+<script>
+    // ----------------------------------------------
+    // QUESTION BANK (15 items from provided content)
+    // ----------------------------------------------
+    const MASTER_QUESTIONS = [
+        { text: "What is the primary form in which oxygen is transported in the blood?", options: ["Dissolved in plasma", "As bicarbonate ions", "Bound to hemoglobin", "As carbonic acid"], correct: 2 },
+        { text: "The oxygen-hemoglobin dissociation curve is shifted to the right by all of the following EXCEPT:", options: ["Increased blood temperature", "Increased blood pH (alkalosis)", "Increased partial pressure of carbon dioxide (PCO₂)", "Increased concentration of 2,3-DPG"], correct: 1 },
+        { text: "Which of the following best describes the Bohr Effect?", options: ["Hemoglobin's affinity for oxygen increases as PCO₂ increases.", "An increase in PCO₂ and a decrease in pH enhance oxygen unloading from hemoglobin.", "An increase in temperature decreases the unloading of oxygen in the tissues.", "Hemoglobin binds more oxygen when carbon dioxide is present."], correct: 1 },
+        { text: "Approximately what percentage of carbon dioxide is transported in the blood as bicarbonate ions (HCO₃⁻)?", options: ["5-10%", "10-20%", "70-80%", "98.5%"], correct: 2 },
+        { text: "In the pulmonary capillaries, what happens to the bicarbonate ions (HCO₃⁻) that are present in the plasma?", options: ["They bind directly to oxygen.", "They diffuse into red blood cells to combine with H⁺ and form CO₂ and H₂O.", "They are converted into carbonic anhydrase.", "They are excreted into the alveoli."], correct: 1 },
+        { text: "The enzyme that catalyzes the conversion of carbon dioxide and water into carbonic acid is called:", options: ["Carboxypeptidase", "Hemoglobinase", "Carbonic anhydrase", "Dehydrogenase"], correct: 2 },
+        { text: "During internal respiration in the tissues, the partial pressure of oxygen (PO₂) in systemic capillary blood is ~100 mmHg. What is the approximate PO₂ in the tissue cells?", options: ["100 mmHg", "45 mmHg", "40 mmHg", "104 mmHg"], correct: 2 },
+        { text: "The central chemoreceptors, which are the primary regulators of ventilation, are located in the:", options: ["Aortic arch and carotid arteries", "Alveoli", "Medulla oblongata", "Cerebral cortex"], correct: 2 },
+        { text: "Which statement about the chloride shift is TRUE?", options: ["It occurs in the lungs to help load oxygen onto hemoglobin.", "It involves chloride ions moving into red blood cells to balance the outrush of bicarbonate ions.", "It describes the movement of chlorine gas from the alveoli into the blood.", "It is a process that decreases the rate of carbon dioxide transport."], correct: 1 },
+        { text: "A patient with emphysema has damaged alveolar walls. How does this directly affect gas exchange?", options: ["It increases the partial pressure gradient for oxygen.", "It decreases the surface area available for gas exchange.", "It increases the diffusion distance across the respiratory membrane.", "It increases the solubility of carbon dioxide in the blood."], correct: 1 },
+        { text: "According to the lecture, what happens to ventilation during very strenuous exercise?", options: ["Ventilation increases proportionally to metabolism.", "Ventilation increases less than metabolism.", "Ventilation increases more than metabolism, leading to hyperventilation.", "Ventilation remains unchanged."], correct: 2 },
+        { text: "How does hypothermia (low body temperature) affect the oxygen-hemoglobin dissociation curve?", options: ["Shifts the curve to the right, promoting oxygen unloading.", "Shifts the curve to the left, meaning more oxygen remains bound to hemoglobin.", "No effect.", "Increases the production of 2,3-DPG."], correct: 1 },
+        { text: "If alveolar PO₂ is 104 mmHg and pulmonary arterial blood PO₂ is 40 mmHg, what will happen?", options: ["Carbon dioxide diffuses from alveoli into blood.", "Oxygen diffuses from blood into alveoli.", "Oxygen diffuses from alveoli into blood.", "No gas exchange occurs."], correct: 2 },
+        { text: "The chloride shift is a critical part of which transport process?", options: ["Oxygen binding to hemoglobin", "Carbon dioxide transport as bicarbonate", "Oxygen dissolving in plasma", "Carbon dioxide binding to the heme group"], correct: 1 },
+        { text: "What is the function of 2,3-DPG (2,3-diphosphoglyceric acid) in red blood cells?", options: ["It increases hemoglobin's affinity for oxygen.", "It catalyzes the formation of carbonic acid.", "It helps unload oxygen by binding with hemoglobin.", "It transports the majority of carbon dioxide."], correct: 2 }
+    ];
+
+    // Game state variables
+    let currentGameQuestions = [];      // 10 randomly selected questions
+    let currentIndex = 0;
+    let playerScore = 0;
+    let timerInterval = null;
+    let timeLeft = 15;
+    let answerLocked = false;           // prevent multiple answers per question
+    let currentQuestionObj = null;
+    let selectedAnswerIdx = -1;
+
+    // DOM elements
+    const startScreen = document.getElementById('startScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const endScreen = document.getElementById('endScreen');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const nextButton = document.getElementById('nextButton');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const timerSecondsSpan = document.getElementById('timerSeconds');
+    const scoreDisplaySpan = document.getElementById('scoreDisplay');
+    const qCounterSpan = document.getElementById('qCounter');
+    const totalQSpan = document.getElementById('totalQSpan');
+    const finalScoreSpan = document.getElementById('finalScoreSpan');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+
+    // Helper: random selection of 10 unique questions from master pool
+    function selectRandomQuestions(count = 10) {
+        const shuffled = [...MASTER_QUESTIONS];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        return shuffled.slice(0, count);
+    }
+
+    // Update score & question counter display
+    function updateUIStats() {
+        scoreDisplaySpan.innerText = playerScore;
+        qCounterSpan.innerText = currentIndex + 1;
+    }
+
+    // Stop the countdown timer
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    // Start timer for current question
+    function startTimer() {
+        if (timerInterval) stopTimer();
+        timeLeft = 15;
+        timerSecondsSpan.innerText = timeLeft;
+        timerInterval = setInterval(() => {
+            if (!answerLocked && timeLeft <= 1) {
+                // time's up: auto fail, lock answer, show correct answer feedback
+                timeLeft = 0;
+                timerSecondsSpan.innerText = "0";
+                clearInterval(timerInterval);
+                timerInterval = null;
+                if (!answerLocked) {
+                    answerLocked = true;
+                    // reveal correct answer highlight without awarding points
+                    revealCorrectAnswerAndDisable(currentQuestionObj.correct);
+                    nextButton.disabled = false;
+                }
+            } else if (!answerLocked) {
+                timeLeft--;
+                timerSecondsSpan.innerText = timeLeft;
+            } else {
+                // already answered, just don't decrease further but keep display
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }, 1000);
+    }
+
+    // Reveal correct answer and disable further clicks; highlight user's wrong selection if any
+    function revealCorrectAnswerAndDisable(correctIdx, userSelectedIdx = -1) {
+        const allOptBtns = document.querySelectorAll('.opt-btn');
+        allOptBtns.forEach((btn, idx) => {
+            btn.style.pointerEvents = 'none';
+            if (idx === correctIdx) {
+                btn.classList.add('correct-feedback');
+            }
+            if (userSelectedIdx !== -1 && idx === userSelectedIdx && idx !== correctIdx) {
+                btn.classList.add('wrong-feedback');
+            }
+        });
+    }
+
+    // Render current question (from currentGameQuestions[currentIndex])
+    function renderCurrentQuestion() {
+        if (currentIndex >= currentGameQuestions.length) {
+            endGame();
+            return;
+        }
+        currentQuestionObj = currentGameQuestions[currentIndex];
+        questionText.innerText = currentQuestionObj.text;
+        // build options
+        optionsContainer.innerHTML = '';
+        currentQuestionObj.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.innerText = `${String.fromCharCode(65+idx)}. ${opt}`;
+            btn.setAttribute('data-opt-idx', idx);
+            btn.addEventListener('click', (e) => handleAnswer(idx));
+            optionsContainer.appendChild(btn);
+        });
+        // reset answerLocked and next button state
+        answerLocked = false;
+        nextButton.disabled = true;
+        selectedAnswerIdx = -1;
+        // start timer fresh
+        startTimer();
+        updateUIStats();
+    }
+
+    // Handle when user picks an answer
+    function handleAnswer(selectedIdx) {
+        if (answerLocked) return;  // already answered or timeout
+
+        answerLocked = true;
+        selectedAnswerIdx = selectedIdx;
+        const isCorrect = (selectedIdx === currentQuestionObj.correct);
+        if (isCorrect) {
+            playerScore += 10;
+            scoreDisplaySpan.innerText = playerScore;
+        }
+
+        // visually disable all options and highlight correct + wrong
+        const correctIdx = currentQuestionObj.correct;
+        const allBtns = document.querySelectorAll('.opt-btn');
+        allBtns.forEach((btn, idx) => {
+            btn.style.pointerEvents = 'none';
+            if (idx === correctIdx) {
+                btn.classList.add('correct-feedback');
+            }
+            if (idx === selectedIdx && idx !== correctIdx) {
+                btn.classList.add('wrong-feedback');
+            }
+        });
+
+        // stop timer since answered
+        stopTimer();
+        // enable next button
+        nextButton.disabled = false;
+    }
+
+    // Move to next question or finish
+    function nextQuestion() {
+        if (!answerLocked) {
+            // if timer not finished and no answer? But next button disabled normally. safety
+            return;
+        }
+        stopTimer();
+        if (currentIndex + 1 < currentGameQuestions.length) {
+            currentIndex++;
+            renderCurrentQuestion();
+        } else {
+            endGame();
+        }
+    }
+
+    // End game: show final score, provide feedback message
+    function endGame() {
+        stopTimer();
+        gameScreen.style.display = 'none';
+        endScreen.style.display = 'block';
+        const maxScore = currentGameQuestions.length * 10;
+        finalScoreSpan.innerText = `${playerScore} / ${maxScore}`;
+        let performance = "";
+        if (playerScore === maxScore) performance = "Perfect gas exchange master! 🩸💨";
+        else if (playerScore >= 70) performance = "Great! You understand O₂ transport & the Bohr effect!";
+        else if (playerScore >= 40) performance = "Good attempt! Review the oxygen-hemoglobin curve & bicarbonate system.";
+        else performance = "Keep studying! Focus on partial pressures and chemoreceptor control.";
+        feedbackMsg.innerText = `You scored ${playerScore} points. ${performance}`;
+    }
+
+    // Reset and start new game
+    function initNewGame() {
+        // reset states
+        stopTimer();
+        playerScore = 0;
+        currentIndex = 0;
+        answerLocked = false;
+        selectedAnswerIdx = -1;
+        // select fresh 10 random questions
+        currentGameQuestions = selectRandomQuestions(10);
+        // update total questions span (always 10)
+        totalQSpan.innerText = currentGameQuestions.length;
+        scoreDisplaySpan.innerText = "0";
+        qCounterSpan.innerText = "1";
+        // switch screens
+        startScreen.style.display = 'none';
+        endScreen.style.display = 'none';
+        gameScreen.style.display = 'block';
+        // render first question
+        renderCurrentQuestion();
+    }
+
+    // Event listeners
+    startBtn.addEventListener('click', () => {
+        initNewGame();
+    });
+
+    restartBtn.addEventListener('click', () => {
+        initNewGame();
+    });
+
+    nextButton.addEventListener('click', () => {
+        if (nextButton.disabled) return;
+        if (!answerLocked) return;
+        nextQuestion();
+    });
+
+    // Preload displays: hide game and end initially
+    gameScreen.style.display = 'none';
+    endScreen.style.display = 'none';
+    startScreen.style.display = 'block';
+</script>
+</body>
+</html>
